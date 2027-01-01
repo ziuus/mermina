@@ -18,25 +18,28 @@ This repository contains my minimal setup focused on terminal-based workflows an
 
 ## Installation
 
-1. Clone this repository:
+1. Clone this repository and enter it:
    ```bash
-   git clone https://github.com/yourusername/mermina.git
+   git clone https://github.com/ziuus/mermina.git
+   cd mermina
    ```
 
-2. Copy configurations to your system:
+2. Preview the copy (Python 3, no sudo), then install if the destination is clear:
    ```bash
-   # Copy wofi configuration
-   cp -r config/wofi ~/.config/
-   
-   # Copy conky configuration
-   cp -r config/conky ~/.config/
-   
-   # Copy aesthetic configurations
-   cp -r aesthetic/conky-clocks ~/.config/
-   cp -r aesthetic/wofi-config ~/.config/
+   python3 install.py --dry-run
+   python3 install.py --apply
    ```
 
-3. Restart your applications or reload configurations as needed.
+   The default command is preview-only and reports the exact configuration root; `--apply` is required before any write. Paths with symlinked ancestors or parent aliases are refused. The installer validates the reviewed bundle source digests and copies only the tracked Wofi, Conky, and optional aesthetic bundle files into the four directories `wofi`, `conky`, `conky-clocks` and `wofi-config` under `$XDG_CONFIG_HOME` (or `~/.config` if unset). It refuses to replace existing directories, files or symlinks, and does not launch apps, install packages, change keybindings or run scripts. If you have existing Wofi/Conky configurations, leave them in place and review/merge the selected configuration files manually instead.
+
+3. To undo this exact installation from the same checkout and configuration root:
+   ```bash
+   python3 install.py --rollback
+   ```
+
+   The installer records a local `.mermina-install.json` receipt. Rollback verifies the receipt against the reviewed bundle version, fixed paths, digests and modes, then checks the installed file/directory identities. It removes only matching original files and unchanged empty bundle directories, never unrelated files or modified/replaced installed files. If a modified file remains, rollback reports it and retains the receipt. The configuration root itself is kept. Do not edit the receipt or run concurrent configuration changes during copy/rollback.
+
+   Copying the files is not a desktop session setup. Wofi, Conky, Hyprland and the optional script dependencies must already be available if you want to use those features. The optional wallpaper/clock scripts retain their existing HOME-specific paths and should be reviewed before you run them, especially with a custom XDG configuration directory. Native visual behavior and desktop compatibility are not verified by the installer.
 
 ## Usage
 
