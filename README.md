@@ -41,6 +41,18 @@ This repository contains my minimal setup focused on terminal-based workflows an
 
    Copying the files is not a desktop session setup. Wofi, Conky, Hyprland and the optional script dependencies must already be available if you want to use those features. The optional wallpaper/clock scripts retain their existing HOME-specific paths and should be reviewed before you run them, especially with a custom XDG configuration directory. Native visual behavior and desktop compatibility are not verified by the installer.
 
+### Portable source bundle (maintainers)
+
+From a reviewed checkout on Linux, build a new copy-only source archive without GitHub publishing, package installs or launching desktop apps:
+
+```bash
+python3 scripts/package-bundle.py ./mermina.tar.gz
+```
+
+The command reads the installer's reviewed static file list and verifies its source SHA-256 and executable modes, preserves both licenses, and creates a new deterministic tar.gz rather than overwriting an existing file. The command prints its archive digest and size. From a verified extracted `mermina/` directory, run `sha256sum -c SHA256SUMS`, then `python3 install.py --dry-run` before deciding whether to use `--apply`. Keep the same extracted archive for rollback. Compare the archive digest with an independently trusted build digest; internal checksums alone are not signatures.
+
+The archive contains only configuration source, documentation, installer and the reviewed optional scripts. It does not install dependencies, execute those scripts, configure Hyprland or prove visual compatibility. Native package/extraction/copy/rollback tests can be run from the repository with `python3 scripts/test-package-bundle.py -v` using disposable fake HOME/XDG directories, with no actual desktop setup.
+
 ## Usage
 
 ### Wofi
