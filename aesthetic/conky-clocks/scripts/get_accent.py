@@ -1,32 +1,53 @@
 import sys
-from PIL import Image
 import colorsys
+import math
+from PIL import Image
 
-try:
-    img = Image.open(sys.argv[1])
+FALLBACK = (34, 211, 238)
+
+
+def accent_from_image(img):
+    # Quantize visible pixels only; transparent RGB channels are not accents.
+    img = img.convert("RGBA")
     img.thumbnail((100, 100))
-    # Quantize to 8 colors to find dominant palettes
-    img = img.convert('P', palette=Image.ADAPTIVE, colors=8).convert('RGB')
-    colors = img.getcolors(10000)
+    visible = [(r, g, b) for r, g, b, a in img.getdata() if a >= 128]
+    if not visible:
+        return FALLBACK
 
-    best_color = None
-    max_score = -1
+    palette_img = Image.new("RGB", (len(visible), 1))
+    palette_img.putdata(visible)
+    palette_img = palette_img.convert("P", palette=Image.ADAPTIVE, colors=8).convert("RGB")
+    colors = palette_img.getcolors(10000)
+    minimum_count = max(1, math.ceil(len(visible) * 0.02))
 
-    for count, (r, g, b) in colors:
-        h, s, v = colorsys.rgb_to_hsv(r/255.0, g/255.0, b/255.0)
-        # Prioritize colors that are vibrant (saturation) and bright (value)
-        # Ignore extremely dark or washed out colors
-        if v > 0.4 and s > 0.3:
-            score = (s * 2.0) + v
-            if score > max_score:
-                max_score = score
-                best_color = (r, g, b)
+    vibrant = []
+    neutral = []
+    for count, rgb in colors:
+        if count < minimum_count:
+            continue
+        _, s, v = colorsys.rgb_to_hsv(*(channel / 255.0 for channel in rgb))
+        if v > 0.4:
+            neutral.append((count * v, count, rgb))
+            if s > 0.3:
+                # Prefer a visible, chromatic region rather than an isolated
+                # saturated pixel or tiny decorative highlight.
+                vibrant.append((count * (2.0 * s + v), count, rgb))
 
-    # Fallback to the brightest color if no vibrant colors exist
-    if not best_color:
-        best_color = max((c[1] for c in colors), key=lambda x: sum(x))
-        
+    if vibrant:
+        return max(vibrant)[2]
+    if neutral:
+        return max(neutral)[2]
+    return FALLBACK
+
+
+def main():
+    try:
+        with Image.open(sys.argv[1]) as img:
+            best_color = accent_from_image(img)
+    except Exception:
+        best_color = FALLBACK
     print("{:02X}{:02X}{:02X}".format(*best_color))
-except Exception as e:
-    # Safe fallback cyan
-    print("22D3EE")
+
+
+if __name__ == "__main__":
+    main()
