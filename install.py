@@ -167,9 +167,13 @@ def install(root, dry_run=True):
     return 0
 
 
-def valid_identity(value, mode=None):
+def valid_identity(value, mode=None, *, directory=False):
+    # Linux directories legitimately inherit setgid from a group-sharing
+    # parent. Accept only that extra directory bit, never special file bits.
+    # Removal still compares the exact recorded device, inode, and full mode.
+    allowed_mode = 0o777 | (stat.S_ISGID if directory else 0)
     return (isinstance(value, list) and len(value) == 3 and all(type(n) is int and n >= 0 for n in value)
-            and value[2] <= 0o777 and (mode is None or value[2] == mode))
+            and (value[2] & ~allowed_mode) == 0 and (mode is None or value[2] == mode))
 
 
 def read_receipt(root):
@@ -201,7 +205,7 @@ def read_receipt(root):
         raise ValueError("Incomplete Mermina receipt; nothing removed")
     dirs = data["directories"]
     if ([entry.get("path") if isinstance(entry, dict) else None for entry in dirs] != expected_dirs
-        or not all(isinstance(entry, dict) and valid_identity(entry.get("identity")) for entry in dirs)):
+        or not all(isinstance(entry, dict) and valid_identity(entry.get("identity"), directory=True) for entry in dirs)):
         raise ValueError("Invalid Mermina receipt directories; nothing removed")
     return receipt, raw, receipt_id, data["files"], dirs
 

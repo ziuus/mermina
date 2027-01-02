@@ -161,6 +161,67 @@ class LocalCopyTests(unittest.TestCase):
         self.assertTrue(held.is_dir())
         self.assertTrue((self.config/installer.RECEIPT).is_file())
 
+    def create_group_inheriting_config(self):
+        # Directory setgid is ordinary group inheritance, not execution
+        # privilege. The entire group-inheriting tree is our own disposable
+        # fixture; no real configuration or group ownership is changed.
+        self.config.mkdir()
+        self.config.chmod(0o2750)
+        if not self.config.stat().st_mode & stat.S_ISGID:
+            self.skipTest('fixture filesystem does not support directory group inheritance')
+        sentinel = self.config / 'unrelated.txt'
+        sentinel.write_text('keep fictional data')
+        self.run_cli('--apply')
+        self.assert_bundle_matches(self.config)
+        receipt = json.loads((self.config / installer.RECEIPT).read_text())
+        self.assertTrue(all(entry['identity'][2] & stat.S_ISGID for entry in receipt['directories']))
+        return sentinel
+
+    def test_rollback_accepts_actual_inherited_directory_group_mode(self):
+        sentinel = self.create_group_inheriting_config()
+        root_mode = stat.S_IMODE(self.config.stat().st_mode)
+        result = self.run_cli('--rollback')
+        self.assertIn(f'Removed {len(installer.FILES)} matching installed files', result.stdout)
+        self.assertEqual(list(self.config.iterdir()), [sentinel])
+        self.assertEqual(sentinel.read_text(), 'keep fictional data')
+        self.assertEqual(stat.S_IMODE(self.config.stat().st_mode), root_mode)
+
+    def test_group_inheritance_rollback_still_rejects_invalid_modes_and_retains_changes(self):
+        sentinel = self.create_group_inheriting_config()
+        receipt = self.config / installer.RECEIPT
+        valid = receipt.read_bytes()
+        protected = self.config / 'wofi/style.css'
+        original = protected.read_bytes()
+        for special in (stat.S_ISUID, stat.S_ISVTX):
+            invalid = json.loads(valid)
+            invalid['directories'][0]['identity'][2] |= special
+            receipt.write_text(json.dumps(invalid))
+            self.run_cli('--rollback', expected=1)
+            self.assertEqual(protected.read_bytes(), original)
+        invalid = json.loads(valid)
+        invalid['files'][0]['identity'][2] |= stat.S_ISGID
+        receipt.write_text(json.dumps(invalid))
+        self.run_cli('--rollback', expected=1)
+        self.assertEqual(protected.read_bytes(), original)
+        receipt.write_bytes(valid)
+        protected.write_text('ordinary user edit in fixture')
+        result = self.run_cli('--rollback', expected=1)
+        self.assertIn('wofi/style.css', result.stderr)
+        self.assertEqual(protected.read_text(), 'ordinary user edit in fixture')
+        self.assertTrue(receipt.exists())
+        self.assertEqual(sentinel.read_text(), 'keep fictional data')
+        protected.write_bytes(original)
+        # Clearing directory group inheritance changes its recorded identity.
+        # Even when the remaining installed file is unchanged, that directory
+        # is now user-modified and must not be removed.
+        changed_dir = protected.parent
+        changed_dir.chmod(stat.S_IMODE(changed_dir.stat().st_mode) & ~stat.S_ISGID)
+        self.run_cli('--rollback')
+        self.assertTrue(changed_dir.is_dir())
+        self.assertFalse(protected.exists())
+        self.assertFalse(receipt.exists())
+        self.assertEqual(sentinel.read_text(), 'keep fictional data')
+
     def test_changed_bundle_source_is_refused_before_writing(self):
         fake_source = self.tmp / 'source'; fake_source.mkdir()
         for src, _, mode, _ in installer.FILES:
