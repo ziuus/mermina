@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="590" viewBox="0 0 1080 590" role="img" aria-labelledby="title desc">
+  <title id="title">Mermina portable configuration architecture</title>
+  <desc id="desc">Reviewed Wofi and Conky source is verified and packaged as a local archive. The installer defaults to a no-write plan; explicit apply copies into a clear user configuration root and writes an identity receipt. Rollback validates hashes and identities and removes only matching original files. Desktop apps and optional scripts run outside Mermina, never as part of install.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L8 4.5 L0 9 z" fill="#5a6878"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #1a293b; }
+      .headline { font-size: 31px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #536378; }
+      .section { font-size: 16px; font-weight: 700; }
+      .label { font-size: 15px; font-weight: 700; }
+      .body { font-size: 13px; fill: #44556c; }
+      .small { font-size: 12px; fill: #536378; }
+      .flow { stroke: #5a6878; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .box { fill: #ffffff; stroke: #b9c5d4; stroke-width: 1.2; }
+    </style>
+  </defs>
+  <rect width="1080" height="590" fill="#ffffff"/>
+  <text x="38" y="48" class="headline">Mermina  /  Copy-only configuration</text>
+  <text x="39" y="71" class="subtitle">Portable source, explicit installation, identity-checked rollback</text>
+
+  <rect x="28" y="93" width="1024" height="155" rx="14" fill="#f0faf7" stroke="#8ac4ae" stroke-width="1.5"/>
+  <text x="48" y="121" class="section">01   PORTABLE BUNDLE</text>
+  <rect x="48" y="139" width="300" height="89" rx="9" class="box"/>
+  <text x="62" y="162" class="label">Reviewed configuration source</text>
+  <text x="62" y="184" class="body">Wofi • Conky • aesthetic extras</text>
+  <text x="62" y="205" class="small">Fixed files and both license notices</text>
+  <path d="M348 183 H373" class="flow"/>
+  <rect x="379" y="139" width="300" height="89" rx="9" class="box"/>
+  <text x="393" y="162" class="label">Portable packager</text>
+  <text x="393" y="184" class="body">Static allowlist, hashes and modes</text>
+  <text x="393" y="205" class="small">No installation or script execution</text>
+  <path d="M679 183 H704" class="flow"/>
+  <rect x="710" y="139" width="322" height="89" rx="9" class="box"/>
+  <text x="724" y="162" class="label">Local source archive</text>
+  <text x="724" y="184" class="body">Deterministic tar.gz + SHA256SUMS</text>
+  <text x="724" y="205" class="small">Checksums are not a signature</text>
+
+  <rect x="28" y="261" width="1024" height="238" rx="14" fill="#f2f6ff" stroke="#a2b9e1" stroke-width="1.5"/>
+  <text x="48" y="290" class="section">02   INSTALLER LIFECYCLE</text>
+  <rect x="48" y="309" width="223" height="101" rx="9" class="box"/>
+  <text x="62" y="333" class="label">Preflight</text>
+  <text x="62" y="355" class="body">Verify source and paths</text>
+  <text x="62" y="376" class="body">Refuse occupied destination</text>
+  <text x="62" y="397" class="small">Default: no-write plan</text>
+  <path d="M271 359 H288" class="flow"/>
+  <rect x="294" y="309" width="223" height="101" rx="9" class="box"/>
+  <text x="308" y="333" class="label">Explicit apply</text>
+  <text x="308" y="355" class="body">Copy 20 reviewed files</text>
+  <text x="308" y="376" class="body">Four clear bundle folders</text>
+  <text x="308" y="397" class="small">No overwrite or app launch</text>
+  <path d="M517 359 H534" class="flow"/>
+  <rect x="540" y="309" width="223" height="101" rx="9" class="box"/>
+  <text x="554" y="333" class="label">Local receipt</text>
+  <text x="554" y="355" class="body">Bundle identity + root</text>
+  <text x="554" y="376" class="body">Hashes and file identities</text>
+  <text x="554" y="397" class="small">Private file mode 0600</text>
+  <path d="M763 359 H780" class="flow"/>
+  <rect x="786" y="309" width="246" height="101" rx="9" class="box"/>
+  <text x="800" y="333" class="label">Guarded rollback</text>
+  <text x="800" y="355" class="body">Validate receipt and identity</text>
+  <text x="800" y="376" class="body">Remove unchanged originals</text>
+  <text x="800" y="397" class="small">Keep modified and unrelated files</text>
+  <rect x="48" y="427" width="984" height="53" rx="8" fill="#ffffff" stroke="#aab6c7" stroke-dasharray="5 4"/>
+  <text x="62" y="449" class="label">User configuration root</text>
+  <text x="62" y="469" class="body">Only reviewed bundle directories and receipt are managed. Root remains; no pre-existing backup, concurrent-change or full transaction guarantee.</text>
+
+  <rect x="28" y="512" width="1024" height="57" rx="10" fill="#f7f8fa" stroke="#c4ccd7"/>
+  <text x="48" y="535" class="label">03   OUTSIDE THE INSTALLER</text>
+  <text x="48" y="555" class="body">Hyprland, Wofi, Conky and optional scripts are not launched or configured as a desktop session. Native visual behavior remains unverified.</text>
+  <text x="38" y="584" class="small">Reviewed source: 4f2138a  •  Isolated copy/rollback evidence; not a production release</text>
+</svg>

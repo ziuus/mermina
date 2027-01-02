@@ -4,6 +4,9 @@ Minimal terminal-focused configuration repository for Arch Linux with Hyprland.
 
 This repository contains my minimal setup focused on terminal-based workflows and minimal UI configurations.
 
+See the [architecture diagram](docs/architecture.md) for the portable bundle,
+copy installer, receipt and rollback boundaries.
+
 ## Contents
 
 ### Wofi Configuration
