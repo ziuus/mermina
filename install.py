@@ -14,7 +14,7 @@ RECEIPT = ".mermina-install.json"
 BUNDLE = "63554d9e749d784f4127b989946ffa4dc607382a"
 FILES = (
     ('config/wofi/config', 'wofi/config', 0o644, '0cc007d831a2083889a29c82201f4f336c2ead99928d4998b4ca4523e5afb162'),
-    ('config/wofi/style.css', 'wofi/style.css', 0o644, 'f8ec2ee1223791d891f0da57aead9882258f7c750b7dfc945130b8c41a436464'),
+    ('config/wofi/style.css', 'wofi/style.css', 0o644, '6fd4c6694d472cbbcecf3f5341a93c2be0348de7b7bfd51f884765691a06d710'),
     ('config/conky/aesthetic_glass_clock.conf', 'conky/aesthetic_glass_clock.conf', 0o644, '52b68e70996fcd38ba9fd1b22b69311626a48b11b6594a7d84b121850cbb80e7'),
     ('config/conky/clock.conf', 'conky/clock.conf', 0o644, '9b0e3fcd13b88b285c0f899a75c6e93a9277d4975f8a2228f0681bbcdac8212f'),
     ('config/conky/material_you_clock.conf', 'conky/material_you_clock.conf', 0o644, '3de73995a4fb354c2a91473fcec88321fd50d08d6e95395b7432e140867fe17d'),
@@ -32,7 +32,7 @@ FILES = (
     ('aesthetic/conky-clocks/scripts/wallpaper-minimal.sh', 'conky-clocks/scripts/wallpaper-minimal.sh', 0o755, 'a20dc4914bd25be3e3be45e987a2fc6c3f28f34626cd05d4605ecde9719d123f'),
     ('aesthetic/wofi-config/README.md', 'wofi-config/README.md', 0o644, 'aefb840b28c67211828289daa4e4c82afa4f7e58f8041ede32c5370a6a0a68a5'),
     ('aesthetic/wofi-config/config', 'wofi-config/config', 0o644, '0cc007d831a2083889a29c82201f4f336c2ead99928d4998b4ca4523e5afb162'),
-    ('aesthetic/wofi-config/style.css', 'wofi-config/style.css', 0o644, 'f8ec2ee1223791d891f0da57aead9882258f7c750b7dfc945130b8c41a436464'),
+    ('aesthetic/wofi-config/style.css', 'wofi-config/style.css', 0o644, '6fd4c6694d472cbbcecf3f5341a93c2be0348de7b7bfd51f884765691a06d710'),
 )
 
 
