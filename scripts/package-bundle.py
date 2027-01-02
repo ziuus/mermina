@@ -58,7 +58,8 @@ def installer_files(installer_source):
 def tar_bytes(root):
     root = root.resolve(strict=True)
     files = {name: (checked_source(root, name, 0o644), 0o644)
-             for name in ("install.py", "README.md", "LICENSE")}
+             for name in ("install.py", "README.md", "LICENSE",
+                          "docs/architecture.md", "docs/architecture.svg")}
     for name, mode, digest in installer_files(files["install.py"][0]):
         data = checked_source(root, name, mode)
         if hashlib.sha256(data).hexdigest() != digest:

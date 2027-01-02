@@ -21,7 +21,7 @@ packager = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packager)
 FILES = dict((n, (mode, digest)) for n, mode, digest in
              packager.installer_files((ROOT / "install.py").read_bytes()))
-EXTRA = {"install.py", "README.md", "LICENSE"}
+EXTRA = {"install.py", "README.md", "LICENSE", "docs/architecture.md", "docs/architecture.svg"}
 
 
 class PortableBundle(unittest.TestCase):
@@ -114,6 +114,51 @@ class PortableBundle(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(self.config.iterdir()), [sentinel])
         self.assertEqual(sentinel.read_bytes(), b"keep fictional data")
+
+    def test_bundle_retains_architecture_documentation_without_installing(self):
+        outputs = [self.root / "docs-first.tar.gz", self.root / "docs-second.tar.gz"]
+        for output in outputs:
+            result = self.run_command(TOOL, output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(hashlib.sha256(output.read_bytes()).hexdigest(), result.stdout)
+        self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
+        self.check_archive(outputs[0])
+        self.assertFalse({"docs/architecture.md", "docs/architecture.svg"} & set(FILES))
+        extraction = self.root / "docs-extracted"
+        extraction.mkdir()
+        with tarfile.open(outputs[0], "r:gz") as archive:
+            archive.extractall(extraction, filter="data")
+        root = extraction / "mermina"
+        readme = root / "README.md"
+        architecture = root / "docs/architecture.md"
+        diagram = root / "docs/architecture.svg"
+        self.assertIn("(docs/architecture.md)", readme.read_text())
+        self.assertIn("(architecture.svg)", architecture.read_text())
+        self.assertTrue(diagram.is_file())
+        self.assertTrue((root / "config").is_dir())
+        self.assertTrue((root / "aesthetic").is_dir())
+        self.assertTrue((root / "install.py").is_file())
+        self.assertIn("https://github.com/ziuus/mermina/blob/4f2138a5c2052ed02327c504da985cd8d53a10fb/scripts/package-bundle.py", architecture.read_text())
+        self.assertFalse((root / "scripts/package-bundle.py").exists())
+        self.assertFalse(self.config.exists())
+
+    def test_bundle_requires_reviewed_documentation_members(self):
+        source = self.fixture_source()
+        archive_bytes = packager.tar_bytes(source)
+        (source / "docs/other-fixture.md").write_text("unlisted fictional note")
+        self.assertEqual(packager.tar_bytes(source), archive_bytes)
+        diagram = source / "docs/architecture.svg"
+        diagram.chmod(0o755)
+        invalid_mode = self.root / "invalid-doc-mode.tar.gz"
+        with self.assertRaises(ValueError):
+            packager.package(source, invalid_mode)
+        self.assertFalse(invalid_mode.exists())
+        diagram.chmod(0o644)
+        (source / "docs/architecture.md").unlink()
+        missing = self.root / "missing-doc.tar.gz"
+        with self.assertRaises(OSError):
+            packager.package(source, missing)
+        self.assertFalse(missing.exists())
 
     def fixture_source(self):
         source = self.root / "reviewed-fixture"

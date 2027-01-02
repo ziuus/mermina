@@ -7,7 +7,7 @@ Source reviewed at [`4f2138a`](https://github.com/ziuus/mermina/tree/4f2138a5c20
 | Component | Boundary |
 | --- | --- |
 | [Configuration source](../config/) and [aesthetic extras](../aesthetic/) | Reviewed static Wofi and Conky configuration, optional clock/wallpaper scripts, and original license notices. |
-| [Portable packager](../scripts/package-bundle.py) | Reads the installer's fixed source allowlist, verifies SHA-256 and source modes, retains the licenses, and creates a deterministic new archive with an internal checksum manifest. It does not install or run anything. |
+| [Portable packager source](https://github.com/ziuus/mermina/blob/4f2138a5c2052ed02327c504da985cd8d53a10fb/scripts/package-bundle.py) | Reads the installer's fixed source allowlist, verifies SHA-256 and source modes, retains the licenses, and creates a deterministic new archive with an internal checksum manifest. It does not install or run anything. |
 | [Copy installer](../install.py) | Resolves a normal user's configuration root, refuses aliases and occupied bundle destinations, verifies reviewed content, and defaults to a no-write plan. Explicit apply copies 20 files to four bundle directories using the declared modes and writes a mode-0600 receipt. |
 | Rollback in the same installer | Validates the receipt's bundle identity, root, fixed paths, hashes and recorded device/inode/mode. Removes only matching unchanged original files and matching empty original directories. Modified or replaced files are retained; the original root and unrelated contents are preserved. |
 
